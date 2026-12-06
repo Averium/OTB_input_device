@@ -1,0 +1,12 @@
+gitignore
+# Arduino build artifacts
+build/
+*.elf
+*.hex
+*.bin
+*.eep
+*.map
+
+# IDE fájlok
+.vscode/
+*.code-workspace
