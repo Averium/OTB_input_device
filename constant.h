@@ -15,8 +15,9 @@ constexpr uint32_t REFRESH_PERIOD_US     = REFRESH_PERIOD_MS * 1000UL;
 constexpr uint32_t ANALOG_MIN = 0u;
 constexpr uint32_t ANALOG_MAX = 1023u;
 constexpr uint32_t ANALOG_MID = 511u;
+constexpr uint16_t ANALOG_NONZERO = 5u;
 
-constexpr float    ENCODER_GAIN_MIN = 0.1f;
+constexpr float    ENCODER_GAIN_MIN = 0.2f;
 constexpr float    ENCODER_GAIN_MAX = 1.0f;
 constexpr float    ENCODER_GAIN_RANGE = ENCODER_GAIN_MAX - ENCODER_GAIN_MIN;
 constexpr uint16_t ENCODER_MAGNITUDE_HIGH = 2000u;
@@ -31,9 +32,9 @@ constexpr uint8_t POT2_PIN = A0;
 constexpr uint8_t SWITCH_1_PIN = 4;
 constexpr uint8_t SWITCH_2_PIN = 5;
 
-constexpr uint8_t LED_1_PIN = 7;
-constexpr uint8_t LED_2_PIN = 8;
-constexpr uint8_t LED_3_PIN = 16;
+constexpr uint8_t LED_1_PIN = 6;
+constexpr uint8_t LED_2_PIN = 7;
+constexpr uint8_t LED_3_PIN = 8;
 
 // --- RESERVED (TimerOne / Timer1) ---
 // constexpr uint8_t RESERVED_9  = 9; 

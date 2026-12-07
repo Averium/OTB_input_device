@@ -4,13 +4,21 @@
 #include "Arduino.h"
 
 
-Potmeter* potmeter_create(uint8_t gpio, uint32_t lo, uint32_t hi) {
+static void potmeter_calibrate_limits(Potmeter* potmeter, uint16_t raw_value) {
+  
+  if      (raw_value < potmeter->low_limit ) { potmeter->low_limit = raw_value;  }
+  else if (raw_value > potmeter->high_limit) { potmeter->high_limit = raw_value; }
+  
+}
+
+
+Potmeter* potmeter_create(uint8_t gpio, uint16_t initial_low_limit, uint16_t initial_high_limit) {
 
   Potmeter* potmeter = new Potmeter;
 
   potmeter->gpio = gpio;
-  potmeter->hi = hi;
-  potmeter->lo = lo;
+  potmeter->low_limit = initial_low_limit;
+  potmeter->high_limit = initial_high_limit;
 
   pinMode(gpio, INPUT);
 
@@ -20,17 +28,12 @@ Potmeter* potmeter_create(uint8_t gpio, uint32_t lo, uint32_t hi) {
 
 void potmeter_update(Potmeter* potmeter) {
 
-  uint32_t raw_value;
-  uint32_t limited_value;
-  uint32_t mapped_value;
+  uint16_t raw_value;
+  uint16_t mapped_value;
 
   raw_value = analogRead(potmeter->gpio);
+  potmeter_calibrate_limits(potmeter, raw_value);
 
-  if      (raw_value < potmeter->lo) { limited_value = potmeter->lo; }
-  else if (raw_value > potmeter->hi) { limited_value = potmeter->hi; }
-  else                               { limited_value = raw_value;    }
-
-  mapped_value = map(limited_value, potmeter->lo, potmeter->hi, ANALOG_MIN, ANALOG_MAX);
-
+  mapped_value = map(raw_value, potmeter->low_limit, potmeter->high_limit, ANALOG_MIN, ANALOG_MAX);
   potmeter->value = mapped_value;
 }

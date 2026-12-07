@@ -9,13 +9,14 @@
 
 
 #define ENCODER_ANGLE_MAX 4096u
-#define ENCODER_ABSOLUTE_RANGE (ENCODER_ANGLE_MAX / 6) // +/-60 deg
+#define ENCODER_ABSOLUTE_MAX 600u
 #define ECNDOER_RESET_TIMER_SAMPLE 20u
 
 
 typedef enum {
   ABSOLUTE,
   INCREMENTAL,
+  CALIBRATION,
 } EncoderState;
 
 typedef struct {
@@ -37,9 +38,9 @@ typedef struct {
   float incremental_value;
   float incremental_gain;
 
-  // Reference points for each mode.
   uint16_t previous_measurement;
   uint16_t absolute_center;
+  uint16_t absolute_max_angle;
 
   Tmr* reset_timer;
   Adafruit_AS5600 sensor;
@@ -53,5 +54,6 @@ uint16_t encoder_get_value(void);
 EncoderState encoder_get_state(void);
 
 void encoder_set_gain(uint16_t gain);
+void encoder_reset(void);
 
 #endif

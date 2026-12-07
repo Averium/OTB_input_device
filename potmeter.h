@@ -7,14 +7,15 @@
 
 typedef struct {
   uint8_t gpio;
-  uint32_t value;
+
+  uint16_t value;
   
-  uint32_t hi;
-  uint32_t lo;
+  uint16_t low_limit;
+  uint16_t high_limit;
 } Potmeter;
 
 
-Potmeter* potmeter_create(uint8_t pin_number, uint32_t lo, uint32_t hi);
+Potmeter* potmeter_create(uint8_t pin_number, uint16_t initial_low_limit, uint16_t initial_high_limit);
 void potmeter_update(Potmeter* potmeter);
 
 

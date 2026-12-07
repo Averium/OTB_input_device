@@ -22,6 +22,27 @@ static void encoder_calibrate_transition(void) {
 }
 
 
+void encoder_calibrate_angle(void) {
+
+  int16_t delta;
+  int16_t delta_abs;
+
+  if (encoder.state != ABSOLUTE) { return; }
+  if (!timer_query(encoder.reset_timer)) { return; }
+
+  delta = (int16_t)(encoder.measurement - encoder.absolute_center);
+  if (delta >  (int16_t)(ENCODER_ANGLE_MAX / 2)) { delta -= ENCODER_ANGLE_MAX; }
+  if (delta < -(int16_t)(ENCODER_ANGLE_MAX / 2)) { delta += ENCODER_ANGLE_MAX; }
+
+  delta_abs = (delta < 0) ? -delta : delta;
+
+  if (delta_abs > encoder.absolute_max_angle) {
+    encoder.absolute_max_angle = delta_abs;
+  }
+
+}
+
+
 static void encoder_update_state(void) {
 
   EncoderState previous_state = encoder.state;
@@ -82,7 +103,7 @@ static void encoder_process_angle(void) {
     if (delta >  (int16_t)(ENCODER_ANGLE_MAX / 2)) { delta -= ENCODER_ANGLE_MAX; }
     if (delta < -(int16_t)(ENCODER_ANGLE_MAX / 2)) { delta += ENCODER_ANGLE_MAX; }
 
-    normalized = (float)delta / (float)ENCODER_ABSOLUTE_RANGE;
+    normalized = (float)delta / (float)(encoder.absolute_max_angle);
     encoder.absolute_value = (normalized * 0.5f) + 0.5f;
 
     if (encoder.absolute_value < 0.0f) { encoder.absolute_value = 0.0f; }
@@ -109,6 +130,7 @@ void encoder_init(void) {
   encoder.incremental_gain = 0.5f;
 
   encoder.absolute_center = 0u;
+  encoder.absolute_max_angle = ENCODER_ABSOLUTE_MAX;
 
   encoder.magnitude_low = ENCODER_MAGNITUDE_LOW;
   encoder.magnitude_high = ENCODER_MAGNITUDE_HIGH;
@@ -125,6 +147,8 @@ void encoder_update(void) {
   encoder.magnitude = encoder.sensor.getMagnitude();
 
   encoder_calibrate_transition();
+  //encoder_calibrate_angle();
+  
   encoder_update_state();
   encoder_process_angle();
 }
@@ -150,4 +174,10 @@ void encoder_set_gain(uint16_t analog_gain) {
     analog_gain = ANALOG_MAX;
   }
   encoder.incremental_gain = ((float)(analog_gain) / (float)(ANALOG_MAX)) * ENCODER_GAIN_RANGE + ENCODER_GAIN_MIN;
+}
+
+
+void encoder_reset(void) {
+    encoder.incremental_value = 0.5f;
+    // encoder.absolute_center = encoder.measurement;
 }
